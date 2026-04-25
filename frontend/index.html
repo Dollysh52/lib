@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LibraryHub — Smart Library Management System</title>
+    <meta name="description" content="A modern, user-friendly Library Management System with book issuing, reservations, fines, and admin features." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ─── AUTH OVERLAY ─────────────────────────────── -->
+<div id="authOverlay" class="auth-overlay">
+    <div class="auth-container">
+        <div class="auth-brand">
+            <div class="auth-logo"><i class="fas fa-book-open"></i></div>
+            <h1>LibraryHub</h1>
+            <p>Your Smart Library System</p>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginForm" class="auth-form active">
+            <h2>Welcome Back</h2>
+            <p class="auth-subtitle">Sign in to your account</p>
+            <div class="form-group">
+                <label for="loginEmail">Email Address</label>
+                <div class="input-icon"><i class="fas fa-envelope"></i>
+                    <input type="email" id="loginEmail" placeholder="Enter your email" autocomplete="email" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <div class="input-icon"><i class="fas fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" />
+                    <button type="button" class="toggle-pass" onclick="togglePassword('loginPassword')"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+            <div id="loginError" class="auth-error" style="display:none"></div>
+            <button class="btn-auth" id="loginBtn" onclick="handleLogin()">
+                <span>Sign In</span><i class="fas fa-arrow-right"></i>
+            </button>
+            <p class="auth-switch">Don't have an account? <a href="#" onclick="switchAuth('register')">Register now</a></p>
+            <div class="demo-credentials">
+                <p><strong>Demo Admin:</strong> admin@library.com / Admin@123</p>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerForm" class="auth-form">
+            <h2>Create Account</h2>
+            <p class="auth-subtitle">Join LibraryHub today</p>
+            <div class="form-group">
+                <label for="regName">Full Name</label>
+                <div class="input-icon"><i class="fas fa-user"></i>
+                    <input type="text" id="regName" placeholder="Your full name" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="regEmail">Email Address</label>
+                <div class="input-icon"><i class="fas fa-envelope"></i>
+                    <input type="email" id="regEmail" placeholder="Your email" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="regPhone">Phone (optional)</label>
+                <div class="input-icon"><i class="fas fa-phone"></i>
+                    <input type="tel" id="regPhone" placeholder="Your phone number" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="regPassword">Password</label>
+                <div class="input-icon"><i class="fas fa-lock"></i>
+                    <input type="password" id="regPassword" placeholder="Create a password" />
+                    <button type="button" class="toggle-pass" onclick="togglePassword('regPassword')"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+            <div id="registerError" class="auth-error" style="display:none"></div>
+            <button class="btn-auth" id="registerBtn" onclick="handleRegister()">
+                <span>Create Account</span><i class="fas fa-arrow-right"></i>
+            </button>
+            <p class="auth-switch">Already have an account? <a href="#" onclick="switchAuth('login')">Sign in</a></p>
+        </div>
+    </div>
+</div>
+
+<!-- ─── MAIN APP ──────────────────────────────────── -->
+<div id="mainApp" style="display:none">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo"><i class="fas fa-book-open"></i></div>
+            <span>LibraryHub</span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <span class="nav-label">MAIN</span>
+                <a href="#" class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+                    <i class="fas fa-th-large"></i><span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigate('books')" id="nav-books">
+                    <i class="fas fa-books"></i><span>Browse Books</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigate('mybooks')" id="nav-mybooks">
+                    <i class="fas fa-bookmark"></i><span>My Books</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigate('reservations')" id="nav-reservations">
+                    <i class="fas fa-clock"></i><span>Reservations</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigate('notifications')" id="nav-notifications">
+                    <i class="fas fa-bell"></i><span>Notifications</span>
+                    <span class="badge" id="notifBadge" style="display:none">0</span>
+                </a>
+            </div>
+            <div class="nav-section" id="adminNav" style="display:none">
+                <span class="nav-label">ADMIN</span>
+                <a href="#" class="nav-item" onclick="navigate('admin-dashboard')" id="nav-admin-dashboard">
+                    <i class="fas fa-chart-bar"></i><span>Admin Overview</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigate('admin-books')" id="nav-admin-books">
+                    <i class="fas fa-plus-circle"></i><span>Manage Books</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigate('admin-users')" id="nav-admin-users">
+                    <i class="fas fa-users"></i><span>Manage Users</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigate('admin-issues')" id="nav-admin-issues">
+                    <i class="fas fa-exchange-alt"></i><span>All Transactions</span>
+                </a>
+            </div>
+        </nav>
+        <div class="sidebar-user">
+            <div class="user-avatar" id="sidebarAvatar">A</div>
+            <div class="user-info">
+                <span class="user-name" id="sidebarName">User</span>
+                <span class="user-role" id="sidebarRole">Member</span>
+            </div>
+            <button class="btn-icon" onclick="handleLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+            <div class="topbar-title" id="topbarTitle">Dashboard</div>
+            <div class="topbar-right">
+                <button class="topbar-btn" onclick="navigate('notifications')" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="topbar-badge" id="topbarBadge" style="display:none">0</span>
+                </button>
+                <div class="topbar-avatar" id="topbarAvatar">A</div>
+            </div>
+        </header>
+
+        <!-- Pages -->
+        <div class="page-content">
+
+            <!-- ── DASHBOARD PAGE ── -->
+            <section id="page-dashboard" class="page active">
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                    <p>Welcome back, <span id="dashWelcomeName">User</span>!</p>
+                </div>
+                <div class="stats-grid" id="dashStats">
+                    <div class="stat-card blue">
+                        <div class="stat-icon"><i class="fas fa-book-reader"></i></div>
+                        <div class="stat-info"><div class="stat-num" id="statActive">0</div><div class="stat-label">Books Issued</div></div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon"><i class="fas fa-history"></i></div>
+                        <div class="stat-info"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total Borrowed</div></div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                        <div class="stat-info"><div class="stat-num" id="statReservations">0</div><div class="stat-label">Reservations</div></div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+                        <div class="stat-info"><div class="stat-num" id="statFines">₹0</div><div class="stat-label">Pending Fines</div></div>
+                    </div>
+                </div>
+
+                <!-- Overdue Alert -->
+                <div id="overdueAlert" class="alert-card" style="display:none">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div><strong>Overdue Books!</strong> You have <span id="overdueCount">0</span> overdue book(s). Please return them immediately to avoid increasing fines.</div>
+                    <button onclick="navigate('mybooks')" class="btn-sm">View Books</button>
+                </div>
+
+                <div class="section-header">
+                    <h2>Recent Activity</h2>
+                    <a href="#" onclick="navigate('mybooks')">View All <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div id="recentActivity" class="book-list-table">
+                    <div class="empty-state"><i class="fas fa-book"></i><p>No recent activity</p></div>
+                </div>
+            </section>
+
+            <!-- ── BROWSE BOOKS PAGE ── -->
+            <section id="page-books" class="page">
+                <div class="page-header">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+                        <div>
+                            <h1>Browse Books</h1>
+                            <p>Explore our complete collection</p>
+                        </div>
+                        <!-- Admin-only: quick Add Book button on browse page -->
+                        <button id="browseAddBookBtn" class="btn-primary admin-only" style="display:none" onclick="openBookModal()">
+                            <i class="fas fa-plus"></i> Add Book
+                        </button>
+                    </div>
+                </div>
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="bookSearch" placeholder="Search by title, author, ISBN..." oninput="debounceSearch()" />
+                    </div>
+                    <select id="filterGenre" onchange="loadBooks()" class="filter-select">
+                        <option value="">All Genres</option>
+                    </select>
+                    <select id="filterAvail" onchange="loadBooks()" class="filter-select">
+                        <option value="">All Books</option>
+                        <option value="true">Available</option>
+                        <option value="false">Unavailable</option>
+                    </select>
+                    <button class="btn-outline" onclick="clearFilters()"><i class="fas fa-times"></i> Clear</button>
+                </div>
+                <div id="booksGrid" class="books-grid">
+                    <div class="loading-spinner"><i class="fas fa-spin fa-spinner"></i> Loading books...</div>
+                </div>
+                <div id="booksPagination" class="pagination"></div>
+            </section>
+
+            <!-- ── MY BOOKS PAGE ── -->
+            <section id="page-mybooks" class="page">
+                <div class="page-header">
+                    <h1>My Books</h1>
+                    <p>Track your issued books and history</p>
+                </div>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab(this,'issued')" id="tab-issued">Currently Issued</button>
+                    <button class="tab" onclick="switchTab(this,'returned')" id="tab-returned">History</button>
+                </div>
+                <div id="myBooksContent"></div>
+            </section>
+
+            <!-- ── RESERVATIONS PAGE ── -->
+            <section id="page-reservations" class="page">
+                <div class="page-header">
+                    <h1>My Reservations</h1>
+                    <p>Books you're waiting for</p>
+                </div>
+                <div id="reservationsContent"></div>
+            </section>
+
+            <!-- ── NOTIFICATIONS PAGE ── -->
+            <section id="page-notifications" class="page">
+                <div class="page-header">
+                    <h1>Notifications</h1>
+                    <p>Stay updated with your library activity</p>
+                </div>
+                <div class="page-actions">
+                    <button class="btn-outline" onclick="markAllRead()"><i class="fas fa-check-double"></i> Mark All Read</button>
+                </div>
+                <div id="notificationsContent"></div>
+            </section>
+
+            <!-- ── ADMIN DASHBOARD ── -->
+            <section id="page-admin-dashboard" class="page">
+                <div class="page-header">
+                    <h1>Admin Overview</h1>
+                    <p>Library statistics and management</p>
+                </div>
+                <div class="stats-grid" id="adminStats">
+                    <div class="stat-card blue"><div class="stat-icon"><i class="fas fa-books"></i></div><div class="stat-info"><div class="stat-num" id="aTotalBooks">0</div><div class="stat-label">Total Books</div></div></div>
+                    <div class="stat-card green"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-info"><div class="stat-num" id="aTotalUsers">0</div><div class="stat-label">Registered Users</div></div></div>
+                    <div class="stat-card orange"><div class="stat-icon"><i class="fas fa-book-reader"></i></div><div class="stat-info"><div class="stat-num" id="aActiveIssues">0</div><div class="stat-label">Active Issues</div></div></div>
+                    <div class="stat-card red"><div class="stat-icon"><i class="fas fa-exclamation-circle"></i></div><div class="stat-info"><div class="stat-num" id="aOverdue">0</div><div class="stat-label">Overdue</div></div></div>
+                    <div class="stat-card purple"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-info"><div class="stat-num" id="aPendingRes">0</div><div class="stat-label">Reservations</div></div></div>
+                    <div class="stat-card teal"><div class="stat-icon"><i class="fas fa-rupee-sign"></i></div><div class="stat-info"><div class="stat-num" id="aUnpaidFines">₹0</div><div class="stat-label">Unpaid Fines</div></div></div>
+                </div>
+                <div class="admin-actions">
+                    <button class="btn-primary" onclick="notifyOverdue()"><i class="fas fa-bell"></i> Send Overdue Notifications</button>
+                </div>
+                <div class="section-header"><h2>Recent Transactions</h2></div>
+                <div id="adminRecentIssues"></div>
+            </section>
+
+            <!-- ── ADMIN BOOKS PAGE ── -->
+            <section id="page-admin-books" class="page">
+                <div class="page-header">
+                    <h1>Manage Books</h1>
+                    <p>Add, edit, and remove books from the system</p>
+                </div>
+                <div class="page-actions">
+                    <button class="btn-primary" onclick="openBookModal()"><i class="fas fa-plus"></i> Add New Book</button>
+                    <button class="btn-outline" onclick="openAuthorModal()"><i class="fas fa-user-plus"></i> Add Author</button>
+                    <button class="btn-outline" onclick="openGenreModal()"><i class="fas fa-tags"></i> Add Genre</button>
+                </div>
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="adminBookSearch" placeholder="Search books..." oninput="debounceAdminSearch()" />
+                    </div>
+                </div>
+                <div id="adminBooksTable"></div>
+            </section>
+
+            <!-- ── ADMIN USERS PAGE ── -->
+            <section id="page-admin-users" class="page">
+                <div class="page-header">
+                    <h1>Manage Users</h1>
+                    <p>View and manage library members</p>
+                </div>
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="adminUserSearch" placeholder="Search users..." oninput="debounceUserSearch()" />
+                    </div>
+                </div>
+                <div id="adminUsersTable"></div>
+            </section>
+
+            <!-- ── ADMIN ALL ISSUES PAGE ── -->
+            <section id="page-admin-issues" class="page">
+                <div class="page-header">
+                    <h1>All Transactions</h1>
+                    <p>Complete issue and return history</p>
+                </div>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchAdminIssueTab(this,'issued')">Currently Issued</button>
+                    <button class="tab" onclick="switchAdminIssueTab(this,'overdue')">Overdue</button>
+                    <button class="tab" onclick="switchAdminIssueTab(this,'returned')">Returned</button>
+                    <button class="tab" onclick="switchAdminIssueTab(this,'')">All</button>
+                </div>
+                <div id="adminIssuesContent"></div>
+            </section>
+
+        </div><!-- /page-content -->
+    </main>
+</div><!-- /mainApp -->
+
+<!-- ─── BOOK DETAIL MODAL ─────────────────────────── -->
+<div id="bookModal" class="modal-overlay" onclick="closeModalOutside(event,'bookModal')">
+    <div class="modal modal-lg">
+        <div class="modal-header">
+            <h3 id="bookModalTitle">Book Details</h3>
+            <button class="modal-close" onclick="closeModal('bookModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="bookModalBody"></div>
+    </div>
+</div>
+
+<!-- ─── ADD/EDIT BOOK MODAL ──────────────────────── -->
+<div id="addBookModal" class="modal-overlay" onclick="closeModalOutside(event,'addBookModal')">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="addBookModalTitle">Add New Book</h3>
+            <button class="modal-close" onclick="closeModal('addBookModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editBookId" />
+            <div class="form-grid">
+                <div class="form-group span-2">
+                    <label>Book Title *</label>
+                    <input type="text" id="bookTitle" placeholder="Enter book title" />
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label>
+                    <input type="text" id="bookISBN" placeholder="e.g. 978-0-xxx" />
+                </div>
+                <div class="form-group">
+                    <label>Total Copies</label>
+                    <input type="number" id="bookCopies" placeholder="1" min="1" value="1" />
+                </div>
+                <div class="form-group">
+                    <label>Author</label>
+                    <select id="bookAuthor"><option value="">Select Author</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Genre</label>
+                    <select id="bookGenre"><option value="">Select Genre</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Publisher</label>
+                    <input type="text" id="bookPublisher" placeholder="Publisher name" />
+                </div>
+                <div class="form-group">
+                    <label>Published Year</label>
+                    <input type="number" id="bookYear" placeholder="e.g. 2023" />
+                </div>
+                <div class="form-group">
+                    <label>Pages</label>
+                    <input type="number" id="bookPages" placeholder="Number of pages" />
+                </div>
+                <div class="form-group">
+                    <label>Language</label>
+                    <input type="text" id="bookLanguage" placeholder="English" value="English" />
+                </div>
+                <!-- ── BOOK COVER IMAGE ── -->
+                <div class="form-group span-2">
+                    <label>Book Cover Image</label>
+                    <div class="cover-input-tabs">
+                        <button type="button" class="cover-tab active" id="tabUrl" onclick="switchCoverTab('url')"><i class="fas fa-link"></i> Image URL</button>
+                        <button type="button" class="cover-tab" id="tabFile" onclick="switchCoverTab('file')"><i class="fas fa-upload"></i> Upload File</button>
+                    </div>
+                    <div id="coverUrlGroup" class="cover-input-group">
+                        <input type="url" id="bookImageUrl" placeholder="https://example.com/cover.jpg" oninput="previewUrlImage(this.value)" />
+                    </div>
+                    <div id="coverFileGroup" class="cover-input-group" style="display:none">
+                        <input type="file" id="bookImageFile" accept="image/*" onchange="previewCoverImage(this)" />
+                        <small style="color:var(--text-muted)">Max 5MB · JPG, PNG, WEBP. Upload happens after saving the book.</small>
+                    </div>
+                    <div id="coverPreviewWrap" style="margin-top:10px;display:none">
+                        <img id="coverPreview" src="" alt="Cover Preview" style="max-height:140px;border-radius:8px;border:2px solid var(--border);object-fit:cover" />
+                    </div>
+                </div>
+                <div class="form-group span-2">
+                    <label>Description</label>
+                    <textarea id="bookDesc" rows="3" placeholder="Brief description of the book"></textarea>
+                </div>
+            </div>
+            <div id="bookFormError" class="auth-error" style="display:none"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-outline" onclick="closeModal('addBookModal')">Cancel</button>
+            <button class="btn-primary" onclick="saveBook()"><i class="fas fa-save"></i> Save Book</button>
+        </div>
+    </div>
+</div>
+
+<!-- ─── ADD AUTHOR MODAL ─────────────────────────── -->
+<div id="authorModal" class="modal-overlay" onclick="closeModalOutside(event,'authorModal')">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h3>Add Author</h3>
+            <button class="modal-close" onclick="closeModal('authorModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group"><label>Author Name *</label><input type="text" id="authorName" placeholder="Full name" /></div>
+            <div class="form-group"><label>Bio</label><textarea id="authorBio" rows="3" placeholder="Short biography"></textarea></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-outline" onclick="closeModal('authorModal')">Cancel</button>
+            <button class="btn-primary" onclick="saveAuthor()">Add Author</button>
+        </div>
+    </div>
+</div>
+
+<!-- ─── ADD GENRE MODAL ──────────────────────────── -->
+<div id="genreModal" class="modal-overlay" onclick="closeModalOutside(event,'genreModal')">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h3>Add Genre</h3>
+            <button class="modal-close" onclick="closeModal('genreModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group"><label>Genre Name *</label><input type="text" id="genreName" placeholder="e.g. Science Fiction" /></div>
+            <div class="form-group"><label>Description</label><textarea id="genreDesc" rows="2" placeholder="Short description"></textarea></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-outline" onclick="closeModal('genreModal')">Cancel</button>
+            <button class="btn-primary" onclick="saveGenre()">Add Genre</button>
+        </div>
+    </div>
+</div>
+
+<!-- ─── TOAST NOTIFICATIONS ──────────────────────── -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
